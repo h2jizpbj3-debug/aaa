@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>詞語複製工具</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        input { width: 70%; padding: 10px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 5px; cursor: pointer; transition: background 0.3s; }
+        li:hover { background: #e9ecef; }
+        .copied { background: #d4edda !important; }
+    </style>
+</head>
+<body>
+    <h1>新增詞語並一鍵複製</h1>
+    <input type="text" id="wordInput" placeholder="輸入詞語，按新增">
+    <button onclick="addWord()">新增</button>
+    <ul id="wordList"></ul>
+
+    <script>
+        const wordList = document.getElementById('wordList');
+        const wordInput = document.getElementById('wordInput');
+
+        function addWord() {
+            const word = wordInput.value.trim();
+            if (word) {
+                const li = document.createElement('li');
+                li.textContent = word;
+                li.onclick = () => copyWord(word, li);
+                wordList.appendChild(li);
+                wordInput.value = '';
+            }
+        }
+
+        async function copyWord(text, element) {
+            try {
+                await navigator.clipboard.writeText(text);
+                element.textContent += ' (已複製!)';
+                element.classList.add('copied');
+                setTimeout(() => {
+                    element.textContent = text;
+                    element.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                // 舊版瀏覽器後備
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                element.textContent += ' (已複製!)';
+            }
+        }
+
+        // Enter 鍵新增
+        wordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addWord();
+        });
+    </script>
+</body>
+</html>
